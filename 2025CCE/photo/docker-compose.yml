@@ -1,0 +1,7 @@
+services:
+  prob_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5000"

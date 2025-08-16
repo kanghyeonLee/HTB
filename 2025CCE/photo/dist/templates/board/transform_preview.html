@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}이미지 변환 결과{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="detail-nav">
+        <a href="{{ url_for('board.image_editor', user_uuid=user.user_uuid, post_id=post.id) }}" class="btn btn-outline">
+            ← 편집기로 돌아가기
+        </a>
+        <span class="post-count">🎨 변환 결과</span>
+    </div>
+
+    <div class="result-container">
+        <h2 class="result-title">🖼️ 변환 결과 미리보기</h2>
+
+        <div class="result-image-container">
+            {% for filename in transformed_image_filenames %}
+                {% if 'uploads/Error.png' in filename %}
+                    <img id="image-{{ loop.index }}" src="{{ url_for('static', filename='uploads/Error.png') }}" alt="Error Image" class="result-image">
+                {% else %}
+                    <img id="image-{{ loop.index }}" src="{{ url_for('board.user_uploads', user_uuid=user.user_uuid, filename=filename) }}" alt="Transformed Image {{ loop.index }}" class="result-image">
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="result-details">
+            <div class="detail-item">
+                <strong>변환 옵션:</strong> 
+                <span>{{ transform_name }}</span>
+            </div>
+            {% if transform_name == 'custom_formula' and expression %}
+            <div class="detail-item">
+                <strong>수식:</strong> 
+                <code>{{ expression }}</code>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="result-actions">
+            {% for filename in transformed_image_filenames %}
+                <button onclick="downloadImage('image-{{ loop.index }}', '{{ filename.split('/')[-1] }}')" class="btn btn-primary">
+                    이미지 {{ loop.index }} 다운로드
+                </button>
+            {% endfor %}
+            <a href="{{ url_for('board.post_detail', user_uuid=user.user_uuid, post_id=post.id) }}" class="btn btn-outline">
+                완료
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<script>
+async function downloadImage(imgId, filename) {
+    const imgElement = document.getElementById(imgId);
+    const imageUrl = imgElement.src;
+
+    try {
+        const response = await fetch(imageUrl);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    } catch (error) {
+        console.error('Download failed:', error);
+        alert('이미지를 다운로드하는 중 오류가 발생했습니다.');
+    }
+}
+</script>

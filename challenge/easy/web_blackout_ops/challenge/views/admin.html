@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackout Ops - Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="min-h-screen bg-black grid-bg text-cyan-400 relative scanline">
+    <div class="p-6 lg:p-8">
+      <header class="mb-8">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <i data-lucide="shield" class="w-8 h-8 text-cyan-400 pulse"></i>
+            <h1 class="text-lg">COMMAND CENTER</h1>
+          </div>
+          <nav class="flex items-center gap-4">
+            <a href="/dashboard" class="cyber-button px-4 py-2 text-xs">DASHBOARD</a>
+            <a href="/evidence" class="cyber-button px-4 py-2 text-xs">EVIDENCE</a>
+            {% if user and user.role == 'admin' %}
+              <a href="/admin" id="verify-account-btn" class="cyber-button px-4 py-2 text-xs">ADMIN</a>
+            {% endif %}
+            
+            <a href="/logout" class="cyber-button px-4 py-2 text-xs">DISCONNECT</a>
+          </nav>
+        </div>
+      </header>
+
+      <div class="terminal p-6">
+        <div class="flex items-center gap-2 mb-6">
+          <i data-lucide="alert-triangle" class="w-6 h-6 text-yellow-400 pulse"></i>
+          <h2 class="text-lg">INCIDENT REPORTS</h2>
+        </div>
+
+        <h4>{{flag}}</h4>
+        <br>
+        <div id="reports-container" class="space-y-4">
+          <!-- Incident reports will be dynamically inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Fetch incident reports via GraphQL.
+    async function fetchIncidentReports() {
+      const query = `
+        query {
+          incidentReports {
+            id
+            title
+            details
+            evidenceUrl
+            submittedAt
+            status
+          }
+        }
+      `;
+      try {
+        const res = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const result = await res.json();
+        if (result.errors) {
+          console.error("GraphQL errors", result.errors);
+          return;
+        }
+        renderReports(result.data.incidentReports);
+      } catch (error) {
+        console.error("Error fetching incident reports", error);
+      }
+    }
+
+    // Render the list of incident reports.
+    function renderReports(reports) {
+      const container = document.getElementById('reports-container');
+      container.innerHTML = reports.map(report => `
+        <div class="terminal p-4 border border-cyan-400/50">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-sm mb-2">${report.title}</h3>
+              <p class="text-xs text-cyan-500 mb-2">${new Date(report.submittedAt).toLocaleString()}</p>
+            </div>
+            <span class="text-xs px-2 py-1 border ${
+              report.status === 'PENDING'
+                ? 'border-yellow-400 text-yellow-400'
+                : report.status === 'INVESTIGATING'
+                ? 'border-cyan-400 text-cyan-400'
+                : 'border-green-400 text-green-400'
+            }">
+              ${report.status}
+            </span>
+          </div>
+          <p class="text-xs text-cyan-500/80 mb-4">${report.details}</p>
+          <div class="flex items-center gap-2">
+            <i data-lucide="external-link" class="w-4 h-4 text-cyan-400"></i>
+            <a 
+              href="${report.evidenceUrl}" target="_blank" rel="noopener noreferrer"
+              class="text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
+            >
+              VIEW EVIDENCE
+            </a>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button 
+              onclick="updateReportStatus('${report.id}', 'APPROVED')"
+              class="cyber-button px-3 py-1 text-xs"
+            >
+              APPROVE
+            </button>
+            <button 
+              onclick="updateReportStatus('${report.id}', 'REJECTED')"
+              class="cyber-button px-3 py-1 text-xs"
+            >
+              REJECT
+            </button>
+            <button 
+              onclick="updateReportStatus('${report.id}', 'PENDING_INFO')"
+              class="cyber-button px-3 py-1 text-xs"
+            >
+              REQUEST MORE INFO
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Call the GraphQL mutation to update report status.
+    async function updateReportStatus(id, newStatus) {
+      const mutation = `
+        mutation {
+          updateIncidentReportStatus(id: "${id}", status: "${newStatus}") {
+            id
+            status
+          }
+        }
+      `;
+      try {
+        const res = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: mutation })
+        });
+        const result = await res.json();
+        if (result.errors) {
+          alert('Error: ' + result.errors[0].message);
+        }
+        // Refresh the list after updating.
+        fetchIncidentReports();
+      } catch (error) {
+        console.error("Error updating report status", error);
+      }
+    }
+
+    // Initial fetch when the page loads.
+    document.addEventListener('DOMContentLoaded', fetchIncidentReports);
+  </script>
+</body>
+</html>

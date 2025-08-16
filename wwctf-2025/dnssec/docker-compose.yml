@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  dns:
+    image: ubuntu/bind9:latest
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./service_dns/config:/etc/bind
+      - ./service_dns/zones:/etc/bind/zones
+    networks:
+      - dns_network
+
+networks:
+  dns_network:
+    ipam:
+      config:
+        - subnet: 172.28.1.0/24

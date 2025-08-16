@@ -1,0 +1,69 @@
+<!-- templates/board/detail.html -->
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - {{ user.username }}의 게시판{% endblock %}
+{% block content %}
+<div class="container">
+
+  
+  <nav class="detail-nav" aria-label="게시글 네비게이션">
+    <a href="{{ url_for('board.user_board', user_uuid=user.user_uuid) }}" class="btn btn-outline">
+      <span class="btn-icon" aria-hidden="true">←</span> {{ user.username }}의 게시판으로
+    </a>
+    {% if current_user.is_authenticated and current_user.id == post.user_id %}
+    <div class="nav-actions">
+      <a href="{{ url_for('board.edit_post', user_uuid=user.user_uuid, post_id=post.id) }}" class="btn btn-secondary">
+        <span aria-hidden="true">✏️</span> <span class="visually-hidden">수정</span>
+        수정
+      </a>
+      <form method="post" action="{{ url_for('board.delete_post', user_uuid=user.user_uuid, post_id=post.id) }}" style="display:inline;">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('정말 삭제하시겠습니까?')">
+          <span aria-hidden="true">🗑️</span> <span class="visually-hidden">삭제</span>
+          삭제
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </nav>
+
+  
+  <article class="post-detail-card">
+  <header class="post-detail-header">
+      <h1 class="post-detail-title"><span aria-hidden="true">🖼️</span> {{ post.title }}</h1>
+      <div class="post-detail-meta">
+        <span class="author-name"><span aria-hidden="true">👤</span> {{ user.username }}</span>
+        <span class="post-date"><span aria-hidden="true">📅</span> {{ post.created_at.strftime('%Y년 %m월 %d일 %H:%M') }}</span>
+        <span class="image-stats"><span aria-hidden="true">🖼️</span> {{ post.images|length }}장의 이미지</span>
+      </div>
+  </header>
+  <section class="post-main">
+    {% if post.images|length == 1 %}
+      <div class="single-image-wrap">
+        <img src="{{ url_for('board.user_uploads', user_uuid=user.user_uuid, filename=post.images[0].filename) }}" 
+             alt="게시글 이미지 1" class="gallery-image" loading="lazy">
+      </div>
+    {% elif post.images|length > 1 %}
+      <ul class="image-gallery" aria-label="게시글 이미지 갤러리">
+        {% for img in post.images %}
+          <li class="image-item">
+            <img src="{{ url_for('board.user_uploads', user_uuid=user.user_uuid, filename=img.filename) }}" 
+                 alt="게시글 이미지 {{ loop.index }}" class="gallery-image" loading="lazy">
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <div class="post-detail-content">
+      <p>{{ post.content }}</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.id == post.user_id %}
+      <div class="image-actions">
+        <a href="{{ url_for('board.image_editor', user_uuid=user.user_uuid, post_id=post.id) }}" class="btn btn-primary">
+          <span aria-hidden="true">🎨</span> 이미지 편집하기
+        </a>
+      </div>
+    {% endif %}
+  </section>
+</article>
+
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Board</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .sort-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .sort-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .sort-select {
+            padding: 8px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+        
+        .sort-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .post-list {
+            list-style: none;
+        }
+        
+        .post-item {
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .post-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .post-link {
+            display: block;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .post-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .post-author {
+            font-weight: 500;
+        }
+        
+        .post-date {
+            font-style: italic;
+        }
+        
+        .no-posts {
+            text-align: center;
+            padding: 50px;
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Board</h1>
+            <p>A simple board for reading posts</p>
+        </div>
+        
+        <div class="content">
+            <div class="sort-controls">
+                <span class="sort-label">Sort by:</span>
+                <select class="sort-select" onchange="changeColumn(this.value)">
+                    <option value="created_at" <%= currentColumn === 'created_at' ? 'selected' : '' %>>Date</option>
+                    <option value="title" <%= currentColumn === 'title' ? 'selected' : '' %>>Title</option>
+                    <option value="author" <%= currentColumn === 'author' ? 'selected' : '' %>>Author</option>
+                    <option value="id" <%= currentColumn === 'id' ? 'selected' : '' %>>ID</option>
+                </select>
+                <select class="sort-select" onchange="changeDirection(this.value)">
+                    <option value="DESC" <%= currentDirection === 'DESC' ? 'selected' : '' %>>Descending</option>
+                    <option value="ASC" <%= currentDirection === 'ASC' ? 'selected' : '' %>>Ascending</option>
+                </select>
+            </div>
+            
+            <% if (posts && posts.length > 0) { %>
+                <ul class="post-list">
+                    <% posts.forEach(post => { %>
+                        <li class="post-item">
+                            <a href="/post/<%= post.id %>" class="post-link">
+                                <div class="post-title"><%= post.title %></div>
+                                <div class="post-meta">
+                                    <span class="post-author">👤 <%= post.author %></span>
+                                    <span class="post-date">📅 <%= new Date(post.created_at).toLocaleDateString('en-US') %></span>
+                                </div>
+                            </a>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% } else { %>
+                <div class="no-posts">
+                    <p>No posts found.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        function changeColumn(column) {
+            const url = new URL(window.location);
+            url.searchParams.set('column', column);
+            window.location.href = url.toString();
+        }
+        
+        function changeDirection(direction) {
+            const url = new URL(window.location);
+            url.searchParams.set('direction', direction);
+            window.location.href = url.toString();
+        }
+    </script>
+</body>
+</html> 

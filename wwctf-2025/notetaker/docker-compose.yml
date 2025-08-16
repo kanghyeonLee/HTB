@@ -1,0 +1,12 @@
+services:
+  web:
+    build: ./web
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  xss:
+    build: ./xss
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

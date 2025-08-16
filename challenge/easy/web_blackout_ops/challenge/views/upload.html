@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackout Ops - Upload Evidence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="min-h-screen bg-black grid-bg text-cyan-400 relative scanline">
+    <div id="message" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative hidden" role="alert"></div>
+    <div class="p-6 lg:p-8">
+      <header class="mb-8">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <i data-lucide="shield" class="w-8 h-8 text-cyan-400 pulse"></i>
+            <h1 class="text-lg">COMMAND CENTER</h1>
+          </div>
+          <nav class="flex items-center gap-4">
+            <a href="/dashboard" class="cyber-button px-4 py-2 text-xs">DASHBOARD</a>
+            <a href="/evidence" class="cyber-button px-4 py-2 text-xs">EVIDENCE</a>
+            {% if user and not user.verified %}
+              <a
+                href="#"
+                id="verify-account-btn"
+                class="cyber-button px-4 py-2 text-xs"
+                >VERIFY ACCOUNT</a
+              >
+              {% endif %} {% if user and user.role == 'admin' %}
+              <a href="/admin" class="cyber-button px-4 py-2 text-xs">ADMIN</a>
+              {% endif %}
+            <a href="/logout" class="cyber-button px-4 py-2 text-xs">DISCONNECT</a>
+          </nav>
+        </div>
+      </header>
+
+      <div class="space-y-8">
+        <!-- File Upload Area -->
+        <div id="drop-zone" class="terminal p-8 cursor-pointer">
+          <div class="text-center">
+            <i data-lucide="file-up" class="w-12 h-12 mx-auto mb-4 text-cyan-400 pulse"></i>
+            <h2 class="text-sm mb-4">UPLOAD EVIDENCE</h2>
+            <p class="text-xs text-cyan-500 mb-6">DRAG FILES OR CLICK TO UPLOAD</p>
+            <input type="file" id="file-input" class="hidden" multiple />
+            <button onclick="document.getElementById('file-input').click()" class="cyber-button px-6 py-3 text-xs">
+              SELECT FILES
+            </button>
+          </div>
+        </div>
+
+        <!-- Display Uploaded Files Fetched via GraphQL -->
+        <div id="file-list" class="terminal p-6 hidden">
+          <h3 class="text-sm mb-4">UPLOADED FILES</h3>
+          <div id="files-container" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verify Account Modal (if applicable) -->
+  <div id="verify-account-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center hidden">
+    <div class="bg-gray-900 p-6 rounded shadow-lg relative w-full max-w-xs">
+      <h2 class="text-xl text-center mb-4 text-white">Verify Your Account</h2>
+      <form id="verify-account-form" class="space-y-4">
+        <input type="text" id="verify-invite-code" class="terminal-input w-full py-2 px-4 text-sm bg-black/50" placeholder="INVITATION CODE" required />
+        <div class="flex gap-2">
+          <button style="font-size: 0.7rem" type="submit" id="validate-code" class="cyber-button w-1/2 py-2 px-4 text-sm">Validate</button>
+          <button style="font-size: 0.7rem" type="button" id="generate-new-code" class="cyber-button w-1/2 py-2 px-4 text-sm">New Code</button>
+        </div>
+        <p id="verify-account-error" class="text-red-500 text-xs hidden"></p>
+        <p id="verify-account-message" class="text-green-500 text-xs hidden"></p>
+      </form>
+      <button id="close-verify-modal" class="cyber-button mt-4 w-full py-2 px-4 text-sm">Close</button>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Function to fetch uploaded files via GraphQL.
+    async function fetchUploadedFiles() {
+      const query = `
+        query {
+          uploads {
+            id
+            filename
+            size
+            uploadDate
+            uploadedBy
+          }
+        }
+      `;
+      try {
+        const res = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const result = await res.json();
+        if (result.errors) {
+          console.error("GraphQL errors", result.errors);
+          return;
+        }
+        updateFileList(result.data.uploads);
+      } catch (error) {
+        console.error("Error fetching uploaded files", error);
+      }
+    }
+
+    // Function to render the list of uploaded files.
+    function updateFileList(files) {
+      const container = document.getElementById('files-container');
+      if (files.length === 0) {
+        document.getElementById('file-list').classList.add('hidden');
+        return;
+      }
+      document.getElementById('file-list').classList.remove('hidden');
+      container.innerHTML = files.map(file => `
+        <div class="flex items-center justify-between p-4 border border-cyan-400">
+          <div>
+            <p class="text-xs mb-1">${file.filename}</p>
+            <p class="text-xs text-cyan-500">${file.size} bytes • ${new Date(file.uploadDate).toLocaleString()}</p>
+            <p class="text-xs text-cyan-500">Uploaded by: ${file.uploadedBy}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="window.open('/files/${encodeURIComponent(file.filename)}', '_blank')" class="cyber-button p-2" title="VIEW">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+            <button onclick="copyLink('${window.location.href.replace(/(\w+:\/\/[^\/]+)\/.*/, "$1")}/files/${encodeURIComponent(file.filename)}')" class="cyber-button p-2" title="COPY LINK">
+              <i data-lucide="link" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Helper function to copy a link to the clipboard.
+    function copyLink(url) {
+      navigator.clipboard.writeText(url);
+    }
+
+    // Handle file selection and upload.
+    const fileInput = document.getElementById('file-input');
+    const dropZone = document.getElementById('drop-zone');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-yellow-400');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-yellow-400');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-yellow-400');
+      handleFiles(Array.from(e.dataTransfer.files));
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(Array.from(e.target.files));
+    });
+
+    async function handleFiles(files) {
+      for (const file of files) {
+        await uploadFile(file);
+      }
+      fetchUploadedFiles(); // Refresh the list after upload
+    }
+
+    async function uploadFile(file) {
+      const formData = new FormData();
+      formData.append('file', file, file.name);
+      try {
+        const res = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+        if (!res.ok) {
+          let errorText;
+          if(res.status == 400) {
+            errorText = "Only png, jpg, jpeg files are allowed!";
+          } else {
+            errorText = await res.text();
+          }
+          const messageDiv = document.getElementById('message');
+          messageDiv.textContent = errorText;
+          messageDiv.classList.remove('hidden');
+          setTimeout(() => {
+            messageDiv.classList.add('hidden');
+          }, 3000);
+          return;
+        }
+        await res.text();
+      } catch (error) {
+        console.error('Error uploading file:', error);
+        const messageDiv = document.getElementById('message');
+        messageDiv.textContent = 'Network error occurred while uploading.';
+        messageDiv.classList.remove('hidden');
+        setTimeout(() => {
+          messageDiv.classList.add('hidden');
+        }, 3000);
+      }
+    }
+
+    // Initial fetch when the page loads.
+    document.addEventListener('DOMContentLoaded', fetchUploadedFiles);
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    allow-query { any; };
+    recursion yes;
+    allow-recursion { any; };
+    dnssec-validation auto;
+    listen-on-v6 { any; };
+};

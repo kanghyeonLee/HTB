@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}회원가입{% endblock %}
+{% block content %}
+<div class="login-container">
+  <form method="post" class="login-form" autocomplete="off">
+    <h2>회원가입</h2>
+    {{ form.hidden_tag() }}
+    
+    <!-- 사용자명 입력 -->
+    {{ form.username(class="", autocomplete="off", placeholder="사용자명을 입력하세요") }}
+    
+    <!-- 비밀번호 입력 -->
+    {{ form.password(class="", autocomplete="new-password", placeholder="비밀번호를 입력하세요(6자 이상)") }}
+    
+    <!-- 비밀번호 확인 -->
+    {{ form.confirm(class="", autocomplete="new-password", placeholder="비밀번호 재입력") }}
+    
+    <!-- 회원가입 버튼 -->
+    {{ form.submit(class="btn", value="회원가입") }}
+    
+    <p class="mt-1">
+      이미 계정이 있으신가요?
+      <a href="{{ url_for('auth.login') }}">로그인</a>
+    </p>
+  </form>
+</div>
+
+<script>
+// 페이지 로드 시 폼 초기화
+window.addEventListener('load', function() {
+    const form = document.querySelector('.login-form');
+    if (form) {
+        form.reset();
+    }
+});
+
+// 뒤로가기 시에도 폼 초기화
+window.addEventListener('pageshow', function(event) {
+    if (event.persisted) {
+        const form = document.querySelector('.login-form');
+        if (form) {
+            form.reset();
+        }
+    }
+});
+
+setTimeout(function() {
+    const flashMessages = document.querySelectorAll('.flash');
+    flashMessages.forEach(function(message) {
+        message.style.opacity = '0';
+        setTimeout(function() {
+            message.remove();
+        }, 300);
+    });
+}, 5000);
+
+document.addEventListener('DOMContentLoaded', function() {
+    const password = document.querySelector('input[name="password"]');
+    const confirm = document.querySelector('input[name="confirm"]');
+    
+    if (password && confirm) {
+        confirm.addEventListener('input', function() {
+            if (password.value !== confirm.value) {
+                confirm.style.borderColor = 'var(--red)';
+                confirm.style.boxShadow = '0 0 0 3px rgba(255, 85, 85, 0.2)';
+            } else {
+                confirm.style.borderColor = 'var(--green)';
+                confirm.style.boxShadow = '0 0 0 3px rgba(80, 250, 123, 0.2)';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blackout Ops - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="min-h-screen bg-black grid-bg text-cyan-400 relative overflow-hidden scanline">
+    <div id="laser-container"></div>
+    
+    <div class="relative h-screen flex items-center justify-center p-4">
+      <!-- Login Form -->
+      <div id="login-form-container" class="terminal p-8 w-full max-w-md backdrop-blur-sm">
+        <div class="text-center mb-8">
+          <i data-lucide="shield" class="w-16 h-16 mx-auto mb-6 text-cyan-400 pulse"></i>
+          <h1 class="text-xl mb-2">BLACKOUT OPS</h1>
+          <p class="text-xs text-cyan-500">SECURE TERMINAL v2.25</p>
+          <p id="error" class="text-red-500 text-xs mt-4 pulse hidden"></p>
+          <p id="mess" class="text-green-500 text-xs mt-4 pulse hidden"></p>
+        </div>
+        <form id="auth-form" class="space-y-6">
+          <div class="space-y-4">
+            <div class="relative">
+              <input type="email" id="email" class="terminal-input w-full py-2 px-4 text-sm bg-black/50" placeholder="_EMAIL" required />
+            </div>
+            <div class="relative">
+              <input type="password" id="password" class="terminal-input w-full py-2 px-4 text-sm bg-black/50" placeholder="_ACCESS_CODE" required />
+            </div>
+          </div>
+          <button type="submit" class="cyber-button w-full py-3 px-6 text-sm group">
+            <span id="submit-text">LOGIN</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 inline-block ml-2 group-hover:translate-x-1 transition-transform"></i>
+          </button>
+          <button type="button" id="show-register-btn" class="text-xs text-cyan-500 hover:text-cyan-400 transition-colors mt-4 w-full">
+            NEW_AGENT_REGISTRATION
+          </button>
+        </form>
+      </div>
+
+      <!-- Inline Registration Form (hidden by default) -->
+      <div id="register-inline" class="terminal p-8 w-full max-w-md backdrop-blur-sm hidden">
+
+        <div class="text-center mb-8">
+          <i data-lucide="shield" class="w-16 h-16 mx-auto mb-6 text-cyan-400 pulse"></i>
+          <h1 class="text-xl mb-2">AGENT REGISTRATION</h1>
+          <p class="text-xs text-cyan-500">Register using your @blackouts.htb email.</p>
+          <p id="reg-error" class="text-red-500 text-xs mt-4 hidden"></p>
+        </div>
+        <form id="reg-form" class="space-y-6">
+          <div class="space-y-4">
+            <div class="relative">
+              <input type="email" id="reg-email" class="terminal-input w-full py-2 px-4 text-sm bg-black/50" placeholder="_EMAIL" required />
+            </div>
+            <div class="relative">
+              <input type="password" id="reg-password" class="terminal-input w-full py-2 px-4 text-sm bg-black/50" placeholder="_ACCESS_CODE" required />
+            </div>
+          </div>
+          <button type="submit" id="register-submit-btn" class="cyber-button w-full py-3 px-6 text-sm">
+            Register
+          </button>
+          <button type="button" id="cancel-register-btn" class="cyber-button w-full py-3 px-6 text-sm mt-4">
+            Cancel
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Initialize laser lines.
+    const laserContainer = document.getElementById('laser-container');
+    for (let i = 0; i < 10; i++) {
+      const laser = document.createElement('div');
+      laser.className = 'laser-line';
+      laser.style.top = `${Math.random() * 100}%`;
+      laser.style.animationDelay = `${i * 0.2}s`;
+      laserContainer.appendChild(laser);
+    }
+
+    // Login form submission using the new /graphql endpoint.
+    const authForm = document.getElementById('auth-form');
+    const errorElement = document.getElementById('error');
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const query = `
+        mutation {
+          login(email: "${email}", password: "${password}") {
+            id
+            email
+            role
+            verified
+          }
+        }
+      `;
+      try {
+        const response = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const result = await response.json();
+        if (result.errors) {
+          errorElement.textContent = 'ACCESS_DENIED: ' + result.errors[0].message;
+          errorElement.classList.remove('hidden');
+        } else {
+          window.location.href = '/dashboard';
+        }
+      } catch (err) {
+        errorElement.textContent = 'Network error';
+        errorElement.classList.remove('hidden');
+      }
+    });
+
+    // Toggle to show registration form.
+    const showRegisterBtn = document.getElementById('show-register-btn');
+    const loginFormContainer = document.getElementById('login-form-container');
+    const registerInline = document.getElementById('register-inline');
+    const regError = document.getElementById('reg-error');
+    const lm = document.getElementById('mess');
+    
+    showRegisterBtn.addEventListener('click', () => {
+      loginFormContainer.classList.add('hidden');
+      registerInline.classList.remove('hidden');
+      regError.classList.add('hidden');
+      regError.textContent = '';
+    });
+
+    // Cancel registration.
+    document.getElementById('cancel-register-btn').addEventListener('click', () => {
+      registerInline.classList.add('hidden');
+      loginFormContainer.classList.remove('hidden');
+    });
+
+    // Handle registration form submission using the /graphql endpoint.
+    const regForm = document.getElementById('reg-form');
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const regEmail = document.getElementById('reg-email').value.trim();
+      const regPassword = document.getElementById('reg-password').value.trim();
+      const mutation = `
+        mutation {
+          register(email: "${regEmail}", password: "${regPassword}") {
+            id
+            email
+            role
+            verified
+          }
+        }
+      `;
+      try {
+        const response = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: mutation })
+        });
+        const result = await response.json();
+        if (result.errors) {
+          if (result.errors[0].message === 'Database error') {
+            regError.textContent = 'User already exists!';
+          }
+          else {
+            regError.textContent = result.errors[0].message;
+          }
+          regError.classList.remove('hidden');
+        } else {
+          registerInline.classList.add('hidden');
+          loginFormContainer.classList.remove('hidden');
+          lm.textContent = "User registered! please login"
+          lm.classList.remove('hidden')
+        }
+      } catch (err) {
+        regError.textContent = 'Network error';
+        regError.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

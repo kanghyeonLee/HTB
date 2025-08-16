@@ -1,0 +1,35 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+      - mysql
+    environment:
+      - FLASK_ENV=production
+      - FLAG=wwf{not_the_flag}
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: flaskdb
+      MYSQL_COLLATION_SERVER: utf8mb4_general_ci
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+    command: --collation-server=utf8mb4_general_ci --character-set-server=utf8mb4
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mongo_data:
+  mysql_data:

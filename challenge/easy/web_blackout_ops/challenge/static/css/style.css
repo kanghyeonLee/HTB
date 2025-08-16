@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body {
+  font-family: 'Press Start 2P', monospace;
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes laser {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 50%,
+    rgba(0, 255, 255, 0.025) 50%
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+}
+
+.laser-line {
+  position: absolute;
+  height: 1px;
+  background: #0ff;
+  opacity: 0;
+  animation: laser 2s linear infinite;
+  box-shadow: 0 0 8px #0ff;
+}
+
+.terminal {
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid #0ff;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.terminal-input {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #0ff;
+  color: #0ff;
+  font-family: 'Press Start 2P', monospace;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+.terminal-input:focus {
+  outline: none;
+  border-color: #ff0;
+  box-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+}
+
+.cyber-button {
+  background: transparent;
+  border: 1px solid #0ff;
+  color: #0ff;
+  font-family: 'Press Start 2P', monospace;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-button:hover {
+  background: rgba(0, 255, 255, 0.1);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+}
+
+.cyber-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: #0ff;
+  animation: laser 2s linear infinite;
+}
+
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+.grid-bg {
+  background-color: #000;
+  background-image: 
+    linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

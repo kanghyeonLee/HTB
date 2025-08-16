@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>출입 예약 시스템</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">🏢</div>
+                <span class="logo-text">출입 예약 시스템</span>
+            </div>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="#home" class="nav-link active">홈</a></li>
+                    <li><a href="#" class="nav-link" onclick="showReservationPage()">예약하기</a></li>
+                    <li><a href="#" class="nav-link" onclick="showStatusPage()">예약현황</a></li>
+                    <li><a href="#guide" class="nav-link">이용안내</a></li>
+                    <li><a href="#contact" class="nav-link" onclick="showContactPage()">문의</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 페이지 -->
+    <main class="main" id="mainPage">
+        <section class="hero">
+            <div class="hero-background"></div>
+            <div class="container">
+                <div class="hero-content">
+                    <p class="hero-subtitle-en">WELCOME TO FACILITY RESERVATION SYSTEM</p>
+                    <h1 class="hero-title-main">시설 출입 예약 시스템</h1>
+                    <h2 class="hero-title-sub">출입 예약 시스템</h2>
+                </div>
+            </div>
+        </section>
+
+        <section class="services-section">
+            <div class="container">
+                <div class="services-grid">
+                    <div class="service-card primary" onclick="showReservationPage()">
+                        <div class="service-icon">👥</div>
+                        <div class="service-label">신청</div>
+                        <div class="service-title">방문</div>
+                    </div>
+                    <div class="service-card primary" onclick="showStatusPage()">
+                        <div class="service-icon">📋</div>
+                        <div class="service-label">조회</div>
+                        <div class="service-title">현황</div>
+                    </div>
+                    <div class="service-card primary" onclick="showIdCardPage()">
+                        <div class="service-icon">🆔</div>
+                        <div class="service-label">신청</div>
+                        <div class="service-title">출입증</div>
+                    </div>
+                    <div class="service-card secondary" onclick="showParkingPage()">
+                        <div class="service-icon">🚗</div>
+                        <div class="service-label">신청</div>
+                        <div class="service-title">주차</div>
+                    </div>
+                    <div class="service-card secondary" onclick="showShuttlePage()">
+                        <div class="service-icon">🚌</div>
+                        <div class="service-label">조회</div>
+                        <div class="service-title">셔틀버스</div>
+                    </div>
+                    <div class="service-card accent" onclick="showContactPage()">
+                        <div class="service-icon">📞</div>
+                        <div class="service-label">상담</div>
+                        <div class="service-title">내방신청</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bottom-nav-section">
+            <div class="container">
+                <div class="bottom-nav-grid">
+                    <div class="bottom-nav-item" onclick="showGuidePage()">
+                        <div class="bottom-nav-icon">📝</div>
+                        <div class="bottom-nav-text">출입안내신청</div>
+                    </div>
+                    <div class="bottom-nav-item" onclick="showIdCardPage()">
+                        <div class="bottom-nav-icon">🆔</div>
+                        <div class="bottom-nav-text">출입증발급</div>
+                    </div>
+                    <div class="bottom-nav-item" onclick="showEmailPage()">
+                        <div class="bottom-nav-icon">✉️</div>
+                        <div class="bottom-nav-text">이메일접수</div>
+                    </div>
+                    <div class="bottom-nav-item" onclick="showShuttlePage()">
+                        <div class="bottom-nav-icon">🚌</div>
+                        <div class="bottom-nav-text">셔틀버스</div>
+                    </div>
+                    <div class="bottom-nav-item" onclick="showFaqPage()">
+                        <div class="bottom-nav-icon">❓</div>
+                        <div class="bottom-nav-text">자주묻는질문</div>
+                    </div>
+                    <div class="bottom-nav-item" onclick="showLocationPage()">
+                        <div class="bottom-nav-icon">🗺️</div>
+                        <div class="bottom-nav-text">찾아오는길</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 예약 페이지 -->
+    <main class="main page-hidden" id="reservationPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">출입 예약 신청</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+
+        <section class="reservation-section">
+            <div class="container">
+                <div class="reservation-form-container">
+                    <form class="reservation-form" id="reservationForm">
+                        <div class="form-group">
+                            <label for="name">이름 *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">연락처 *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">이메일 *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="company">소속/회사명</label>
+                            <input type="text" id="company" name="company" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date">방문 날짜 *</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="time">방문 시간 *</label>
+                            <select id="time" name="time" required>
+                                <option value="">시간을 선택하세요</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="purpose">방문 목적 *</label>
+                            <select id="purpose" name="purpose" required>
+                                <option value="">목적을 선택하세요</option>
+                                <option value="회의">회의</option>
+                                <option value="면접">면접</option>
+                                <option value="상담">상담</option>
+                                <option value="견학">견학</option>
+                                <option value="기타">기타</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="visitors">방문 인원 *</label>
+                            <select id="visitors" name="visitors" required>
+                                <option value="">인원을 선택하세요</option>
+                                <option value="1">1명</option>
+                                <option value="2">2명</option>
+                                <option value="3">3명</option>
+                                <option value="4">4명</option>
+                                <option value="5">5명</option>
+                                <option value="6">6명 이상</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes">추가 요청사항</label>
+                            <textarea id="notes" name="notes" rows="4" placeholder="특별한 요청사항이나 추가 정보를 입력하세요"></textarea>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="privacy" name="privacy" required>
+                                개인정보 수집 및 이용에 동의합니다 *
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="submit-button">예약 신청</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 예약 현황 페이지 -->
+    <main class="main page-hidden" id="statusPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">예약 현황 조회</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+
+        <section class="status-section">
+            <div class="container">
+                <div class="status-form-container">
+                    <form class="status-form" id="statusForm">
+                        <div class="form-group">
+                            <label for="search-phone">연락처로 조회</label>
+                            <input type="tel" id="search-phone" name="search-phone" placeholder="예약 시 입력한 연락처를 입력하세요" required>
+                        </div>
+                        <button type="submit" class="search-button">조회하기</button>
+                    </form>
+                </div>
+                <div class="status-results" id="statusResults"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 이용안내 페이지 -->
+    <main class="main page-hidden" id="guidePage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">이용 안내</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="guide-section">
+            <div class="container">
+                <div class="guide-grid">
+                    <div class="guide-card">
+                        <h3>예약 방법</h3>
+                        <ul>
+                            <li>온라인 예약 신청서 작성</li>
+                            <li>필수 정보 입력 및 제출</li>
+                            <li>예약 확인 연락 대기</li>
+                            <li>승인 후 출입증 발급</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>이용 시간</h3>
+                        <ul>
+                            <li>평일: 09:00 ~ 18:00</li>
+                            <li>토요일: 09:00 ~ 12:00</li>
+                            <li>일요일 및 공휴일 휴무</li>
+                            <li>점심시간: 12:00 ~ 13:00</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>유의사항</h3>
+                        <ul>
+                            <li>신분증 필수 지참</li>
+                            <li>예약 시간 준수</li>
+                            <li>변경 시 사전 연락</li>
+                            <li>보안 검색 협조</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>출입 절차</h3>
+                        <ul>
+                            <li>정문 방문자 접수</li>
+                            <li>신분증 및 예약 확인</li>
+                            <li>보안 검색 및 출입증 발급</li>
+                            <li>방문 목적지 안내</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>주차 안내</h3>
+                        <ul>
+                            <li>방문자 주차장 이용</li>
+                            <li>주차 요금 무료</li>
+                            <li>주차 시간 제한 없음</li>
+                            <li>주차 위치 안내</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>문의 사항</h3>
+                        <ul>
+                            <li>전화: 02-1234-5678</li>
+                            <li>이메일: info@cce.cce</li>
+                            <li>근무시간: 평일 09:00~18:00</li>
+                            <li>긴급연락: 010-1234-5678</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 출입증 신청 페이지 -->
+    <main class="main page-hidden" id="idCardPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">출입증 신청</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="reservation-section">
+            <div class="container">
+                <div class="reservation-form-container">
+                    <form class="reservation-form" id="idCardForm">
+                        <div class="form-group">
+                            <label for="idName">이름 *</label>
+                            <input type="text" id="idName" name="idName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idPhone">연락처 *</label>
+                            <input type="tel" id="idPhone" name="idPhone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idEmail">이메일 *</label>
+                            <input type="email" id="idEmail" name="idEmail" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idCompany">소속/회사명 *</label>
+                            <input type="text" id="idCompany" name="idCompany" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idType">출입증 종류 *</label>
+                            <select id="idType" name="idType" required>
+                                <option value="">종류를 선택하세요</option>
+                                <option value="temporary">임시 출입증 (1일)</option>
+                                <option value="weekly">주간 출입증 (7일)</option>
+                                <option value="monthly">월간 출입증 (30일)</option>
+                                <option value="longterm">장기 출입증 (90일)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idStartDate">시작 날짜 *</label>
+                            <input type="date" id="idStartDate" name="idStartDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idReason">신청 사유 *</label>
+                            <textarea id="idReason" name="idReason" rows="4" placeholder="출입증 신청 사유를 입력하세요" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="idArea">출입 구역 *</label>
+                            <select id="idArea" name="idArea" required>
+                                <option value="">구역을 선택하세요</option>
+                                <option value="office">사무동</option>
+                                <option value="factory">공장동</option>
+                                <option value="warehouse">창고동</option>
+                                <option value="all">전체 구역</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="idPrivacy" name="idPrivacy" required>
+                                개인정보 수집 및 이용에 동의합니다 *
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="submit-button">출입증 신청</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 주차 신청 페이지 -->
+    <main class="main page-hidden" id="parkingPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">주차 신청</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="reservation-section">
+            <div class="container">
+                <div class="reservation-form-container">
+                    <form class="reservation-form" id="parkingForm">
+                        <div class="form-group">
+                            <label for="parkingName">이름 *</label>
+                            <input type="text" id="parkingName" name="parkingName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parkingPhone">연락처 *</label>
+                            <input type="tel" id="parkingPhone" name="parkingPhone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carNumber">차량 번호 *</label>
+                            <input type="text" id="carNumber" name="carNumber" placeholder="예: 12가3456" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carModel">차량 모델 *</label>
+                            <input type="text" id="carModel" name="carModel" placeholder="예: 현대 소나타" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parkingDate">주차 날짜 *</label>
+                            <input type="date" id="parkingDate" name="parkingDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parkingTime">주차 시간 *</label>
+                            <select id="parkingTime" name="parkingTime" required>
+                                <option value="">시간을 선택하세요</option>
+                                <option value="half">반일 (4시간)</option>
+                                <option value="full">전일 (8시간)</option>
+                                <option value="overtime">연장 (12시간)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parkingReason">주차 사유</label>
+                            <textarea id="parkingReason" name="parkingReason" rows="3" placeholder="주차 사유를 입력하세요"></textarea>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="parkingPrivacy" name="parkingPrivacy" required>
+                                개인정보 수집 및 이용에 동의합니다 *
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="submit-button">주차 신청</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 셔틀버스 조회 페이지 -->
+    <main class="main page-hidden" id="shuttlePage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">셔틀버스 운행 정보</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="guide-section">
+            <div class="container">
+                <div class="guide-grid">
+                    <div class="guide-card">
+                        <h3>📍 강남역 셔틀버스 운행</h3>
+                        <ul>
+                            <li><strong>출발:</strong> 강남역 5, 6번 출구 → 직진 약 500m → 영동대로 513</li>
+                            <li><strong>운행시간:</strong> 08:00 ~ 18:00 (주중)</li>
+                            <li><strong>배차간격:</strong> 30분</li>
+                            <li><strong>소요시간:</strong> 약 15분</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>📍 우성비즈니스 방향</h3>
+                        <ul>
+                            <li><strong>출발:</strong> 우성비즈니스 7번 출구 → 약 500m → 영동대로 513</li>
+                            <li><strong>운행시간:</strong> 08:30 ~ 17:30 (주중)</li>
+                            <li><strong>배차간격:</strong> 45분</li>
+                            <li><strong>소요시간:</strong> 약 10분</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>📍 7호선 청담역 방향</h3>
+                        <ul>
+                            <li><strong>출발:</strong> 청담역 2번 출구 → 약 500m → 영동대로 513</li>
+                            <li><strong>운행시간:</strong> 09:00 ~ 17:00 (주중)</li>
+                            <li><strong>배차간격:</strong> 60분</li>
+                            <li><strong>소요시간:</strong> 약 20분</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>🚌 실시간 운행 현황</h3>
+                        <div class="shuttle-status">
+                            <div class="shuttle-item">
+                                <span class="shuttle-line">강남역 셔틀</span>
+                                <span class="shuttle-time">5분 후 도착</span>
+                            </div>
+                            <div class="shuttle-item">
+                                <span class="shuttle-line">우성비즈니스</span>
+                                <span class="shuttle-time">15분 후 도착</span>
+                            </div>
+                            <div class="shuttle-item">
+                                <span class="shuttle-line">청담역</span>
+                                <span class="shuttle-time">30분 후 도착</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 연락처/문의 페이지 -->
+    <main class="main page-hidden" id="contactPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">문의하기</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="reservation-section">
+            <div class="container">
+                <div class="reservation-form-container">
+                    <form class="reservation-form" id="contactForm">
+                        <div class="form-group">
+                            <label for="contactName">이름 *</label>
+                            <input type="text" id="contactName" name="contactName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactPhone">연락처 *</label>
+                            <input type="tel" id="contactPhone" name="contactPhone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactEmail">이메일 *</label>
+                            <input type="email" id="contactEmail" name="contactEmail" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactSubject">문의 제목 *</label>
+                            <input type="text" id="contactSubject" name="contactSubject" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactType">문의 유형 *</label>
+                            <select id="contactType" name="contactType" required>
+                                <option value="">유형을 선택하세요</option>
+                                <option value="reservation">예약 관련</option>
+                                <option value="idcard">출입증 관련</option>
+                                <option value="parking">주차 관련</option>
+                                <option value="shuttle">셔틀버스 관련</option>
+                                <option value="other">기타</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactMessage">문의 내용 *</label>
+                            <textarea id="contactMessage" name="contactMessage" rows="6" placeholder="문의 내용을 자세히 입력해주세요" required></textarea>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="contactPrivacy" name="contactPrivacy" required>
+                                개인정보 수집 및 이용에 동의합니다 *
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="submit-button">문의 보내기</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FAQ 페이지 -->
+    <main class="main page-hidden" id="faqPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">자주 묻는 질문</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="guide-section">
+            <div class="container">
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <h3>Q. 예약 없이 방문할 수 있나요?</h3>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>보안상의 이유로 사전 예약 없이는 출입이 불가능합니다. 반드시 온라인 예약 시스템을 통해 사전 예약을 해주세요.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <h3>Q. 예약 후 변경이나 취소가 가능한가요?</h3>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>예약 변경이나 취소는 방문 예정일 1일 전까지 가능합니다. 예약 현황 조회 페이지에서 확인하시거나 고객센터로 연락주세요.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <h3>Q. 주차장 이용이 가능한가요?</h3>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>방문자 전용 주차장을 무료로 이용하실 수 있습니다. 주차 신청 페이지에서 사전 신청하시면 더욱 편리합니다.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <h3>Q. 출입증 발급에 얼마나 걸리나요?</h3>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>임시 출입증은 당일 발급이 가능하며, 장기 출입증은 신청 후 2-3일 소요됩니다. 신청 시 발급 일정을 안내드립니다.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <h3>Q. 셔틀버스 이용 방법은 어떻게 되나요?</h3>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>셔틀버스는 별도 예약 없이 이용 가능합니다. 각 노선별 운행 시간표를 확인하시고 정류장에서 대기해주세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 찾아오는 길 페이지 -->
+    <main class="main page-hidden" id="locationPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">찾아오는 길</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="guide-section">
+            <div class="container">
+                <div class="guide-grid">
+                    <div class="guide-card">
+                        <h3>🚗 자동차 오시는 길</h3>
+                        <ul>
+                            <li><strong>강남역 방향:</strong> 테헤란로 삼성역 방향으로 직진 → 영동대로 513</li>
+                            <li><strong>대치역 방향:</strong> 영동대로 역삼역 방향으로 직진 → 영동대로 513</li>
+                            <li><strong>삼성역 방향:</strong> 삼성역 1번 출구 → 코엑스 사거리에서 강남역 방향 → 영동대로 513</li>
+                            <li><strong>주차장:</strong> 방문자 전용 주차장 이용 가능</li>
+                            <li><strong>내비게이션:</strong> 서울특별시 강남구 영동대로 513</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>🚇 지하철 오시는 길</h3>
+                        <ul>
+                            <li><strong>2호선 삼성역 방향:</strong> 삼성역 5, 6번 출구 → 직진 약 500m → 영동대로 513</li>
+                            <li><strong>9호선 봉은사역 방향:</strong> 봉은사역 4번 출구 → 스타필드 코엑스몰 방향 → 직진 약 500m</li>
+                            <li><strong>삼성역 방향:</strong> 삼성역 1번 출구 → 코엑스 사거리에서 강남역 방향 → 직진 약 500m</li>
+                            <li><strong>강남고속터미널 방향:</strong> 강남고속터미널 1번 출구 → 강남역 방향 → 영동대로 513</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>🚌 버스 오시는 길</h3>
+                        <ul>
+                            <li><strong>한국무역센터 방향:</strong> 간선버스 146, 333, 341, 360, 740</li>
+                            <li><strong>국제센터 방향:</strong> 지선버스 3411, 3412, 4318</li>
+                            <li><strong>코엑스 아티리움 방향:</strong> 간선버스 500-2, 1100, 1700, 2000, 7007, 8001, 9303, G3202, M6450</li>
+                            <li><strong>무역센터 방향:</strong> 간선버스 143, 343, 지선버스 2413, 직행버스 500-2, 9407, 9507, 9607, G3202</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card">
+                        <h3>📍 주소 및 연락처</h3>
+                        <ul>
+                            <li>주소: 서울특별시 강남구 영동대로 513</li>
+                            <li>우편번호: 06164</li>
+                            <li>전화: 02-1234-5678</li>
+                            <li>팩스: 02-1234-5679</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="location-info">
+                    <div class="map-image" style="text-align: center;">
+                        <img src="/static/img/cceinfo.png" alt="찾아오시는 길" style="width: 100%; max-width: 800px; height: auto; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block;">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 이메일 접수 페이지 -->
+    <main class="main page-hidden" id="emailPage">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">이메일 접수</h1>
+                <button class="back-button" onclick="showMainPage()">← 메인으로</button>
+            </div>
+        </section>
+        
+        <section class="reservation-section">
+            <div class="container">
+                <div class="reservation-form-container">
+                    <div class="email-info">
+                        <h3>📧 이메일 접수 안내</h3>
+                        <p>아래 이메일 주소로 문의사항을 보내주시면 담당자가 확인 후 답변드리겠습니다.</p>
+                        <div class="email-contact">
+                            <div class="email-item">
+                                <strong>일반 문의:</strong> info@cce.cce
+                            </div>
+                            <div class="email-item">
+                                <strong>예약 문의:</strong> reservation@cce.cce
+                            </div>
+                            <div class="email-item">
+                                <strong>출입증 문의:</strong> idcard@cce.cce
+                            </div>
+                            <div class="email-item">
+                                <strong>주차 문의:</strong> parking@cce.cce
+                            </div>
+                            <div class="email-item">
+                                <strong>셔틀버스 문의:</strong> shuttle@cce.cce
+                            </div>
+                        </div>
+                        <p><strong>답변 시간:</strong> 평일 09:00~18:00 (토요일 09:00~12:00)</p>
+                        <p><strong>답변 소요시간:</strong> 1-2 영업일 이내</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h4>출입 예약 시스템</h4>
+                    <p>주소: 서울특별시 강남구 영동대로 513</p>
+                    <p>전화: 02-1234-5678</p>
+                    <p>이메일: info@cce.cce</p>
+                </div>
+                <div class="footer-links">
+                    <h4>바로가기</h4>
+                    <ul>
+                        <li><a href="#" onclick="showReservationPage()">예약하기</a></li>
+                        <li><a href="#" onclick="showStatusPage()">예약현황</a></li>
+                        <li><a href="#guide">이용안내</a></li>
+                        <li><a href="#contact">문의</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 출입 예약 시스템. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

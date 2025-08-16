@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<military>
+    <district id="DSC-N-1547">
+    
+        <staff>
+            <name>Tomkrut</name>
+            <age>18835</age>
+            <rank>Sergeant</rank>
+            <kills>777132</kills>
+        </staff>
+        <staff>
+            <name>Topjid</name>
+            <age>22748</age>
+            <rank>Captain</rank>
+            <kills>1576673</kills>
+        </staff>
+        <staff>
+            <name>Klarn</name>
+            <age>7420</age>
+            <rank>Soldier</rank>
+            <kills>47987</kills>
+        </staff>
+        <staff>
+            <name>Sobing</name>
+            <age>12957</age>
+            <rank>Sergeant</rank>
+            <kills>637100</kills>
+        </staff>
+        <staff>
+            <name>Tamley</name>
+            <age>3098</age>
+            <rank>Soldier</rank>
+            <kills>49000</kills>
+        </staff>
+        <staff>
+            <name>Baico</name>
+            <age>15112</age>
+            <rank>Soldier</rank>
+            <kills>567398</kills>
+        </staff>
+        <staff>
+            <name>Altiszok</name>
+            <age>41678</age>
+            <rank>Soldier</rank>
+            <kills>550673</kills>
+        </staff>
+        <staff>
+            <name>Straorg</name>
+            <age>36077</age>
+            <rank>Captain</rank>
+            <kills>847523</kills>
+        </staff>
+        <staff>
+            <name>Lurlarm</name>
+            <age>11568</age>
+            <rank>Soldier</rank>
+            <kills>70056</kills>
+        </staff>
+        <staff>
+            <name>Kroflom</name>
+            <age>24673</age>
+            <rank>Soldier</rank>
+            <kills>308496</kills>
+        </staff>
+    </district>
+
+    <district id="DSC-N-1548">
+    
+        <staff>
+            <name>Bbian</name>
+            <age>23087</age>
+            <rank>Sergeant</rank>
+            <kills>485097</kills>
+        </staff>
+        <staff>
+            <name>Cacok</name>
+            <age>10078</age>
+            <rank>Soldier</rank>
+            <kills>177443</kills>
+        </staff>
+        <staff>
+            <name>Groorg</name>
+            <age>52420</age>
+            <rank>Colonel</rank>
+            <kills>4112825</kills>
+            <selfDestructCode>HTB{f4k3_fl4g_</selfDestructCode>
+        </staff>
+        
+    </district>
+
+    <district id="DSC-N-1549">
+    
+        <staff>
+            <name>Garturian</name>
+            <age>40496</age>
+            <rank>Captain</rank>
+            <kills>2693146</kills>
+        </staff>
+        <staff>
+            <name>Bobhura</name>
+            <age>61792</age>
+            <rank>Magor</rank>
+            <kills>5076298</kills>
+            <selfDestructCode>f0r_t3st1ng}</selfDestructCode>
+        </staff>
+        <staff>
+            <name>Ferbag</name>
+            <age>33274</age>
+            <rank>Colonel</rank>
+            <kills>1800955</kills>
+            
+        </staff>
+    </district>
+</military>

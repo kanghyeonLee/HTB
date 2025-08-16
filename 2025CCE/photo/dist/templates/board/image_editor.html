@@ -1,0 +1,229 @@
+<!-- templates/board/image_editor.html -->
+{% extends "base.html" %}
+{% block title %}이미지 편집 - {{ post.title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="detail-nav">
+    <a href="{{ url_for('board.post_detail', user_uuid=user.user_uuid, post_id=post.id) }}"
+       class="btn btn-outline">
+      ← 게시글로 돌아가기
+    </a>
+    <span class="post-count">🎨 이미지 편집</span>
+  </div>
+
+  <div class="editor-container">
+    <h2 class="editor-title">🖼️ {{ post.title }} - 이미지 편집</h2>
+
+    <form id="imageProcessForm" method="post"
+          action="{{ url_for('board.transform_image', user_uuid=user.user_uuid, post_id=post.id) }}">
+      <input type="hidden" name="post_id" value="{{ post.id }}">
+
+      <div class="original-images">
+        <h3>📸 편집할 이미지들 ({{ post.images|length }}장)</h3>
+        <div class="image-grid {% if post.images|length == 1 %}single-image{% endif %}">
+          {% for img in post.images %}
+          <label class="image-preview" data-filename="{{ img.filename }}">
+            <input type="checkbox"
+                   name="filenames"
+                   value="{{ img.filename }}"
+                   class="image-checkbox"
+                   hidden>
+            <img src="{{ url_for('board.user_uploads',user_uuid=user.user_uuid, filename=img.filename) }}"
+                 alt="편집할 이미지"
+                 class="preview-image">
+            <div class="image-label">{{ loop.index }}번 이미지</div>
+            <div class="image-filename-display">{{ img.filename }}</div>
+            <div class="image-select-mark">✔</div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="processing-options">
+        <h3>🎨 이미지 처리 옵션</h3>
+        <p class="options-intro">
+          Pillow는 파이썬의 대표적인 이미지 처리 라이브러리입니다. 각 작업에 최적화된 다양한 모듈을 제공합니다. 아래 옵션을 통해 Pillow의 효율적인 기능들을 경험해보세요.
+        </p>
+        <div class="option-cards">
+          <!-- 기본 변환 -->
+          <div class="option-card">
+            <input type="radio" id="grayscale" name="transform_name" value="grayscale" checked>
+            <label for="grayscale" class="card-label">
+              <div class="card-icon">🖤</div>
+              <div class="card-title">흑백 변환</div>
+              <div class="card-desc">가장 표준적인 흑백 변환입니다.</div>
+            </label>
+          </div>
+          <div class="option-card">
+            <input type="radio" id="sepia" name="transform_name" value="sepia">
+            <label for="sepia" class="card-label">
+              <div class="card-icon">🟫</div>
+              <div class="card-title">세피아 톤</div>
+              <div class="card-desc">색상 매트릭스를 사용하여 빈티지 효과를 적용합니다.</div>
+            </label>
+          </div>
+          <div class="option-card">
+            <input type="radio" id="rotate" name="transform_name" value="rotate">
+            <label for="rotate" class="card-label">
+              <div class="card-icon">🔄</div>
+              <div class="card-title">이미지 회전</div>
+              <div class="card-desc">90, 180, 270도 회전합니다.</div>
+            </label>
+          </div>
+          <div class="option-card">
+            <input type="radio" id="contour" name="transform_name" value="contour">
+            <label for="contour" class="card-label">
+              <div class="card-icon">✍️</div>
+              <div class="card-title">윤곽선 추출</div>
+              <div class="card-desc">사전 정의된 필터를 적용하여 윤곽선을 찾습니다.</div>
+            </label>
+          </div>
+          <div class="option-card">
+            <input type="radio" id="solarize" name="transform_name" value="solarize">
+            <label for="solarize" class="card-label">
+              <div class="card-icon">☀️</div>
+              <div class="card-title">솔라리제이션</div>
+              <div class="card-desc">이미지 픽셀을 반전시키는 특수 효과입니다. </div>
+            </label>
+          </div>
+
+          <!-- 개선된 기능 -->
+          <div class="option-card">
+            <input type="radio" id="brightness" name="transform_name" value="brightness">
+            <label for="brightness" class="card-label">
+              <div class="card-icon">💡</div>
+              <div class="card-title">밝기 조절</div>
+              <div class="card-desc">이미지 밝기를 수치로 직접 조절합니다.</div>
+            </label>
+          </div>
+          
+          <!-- 조합 기능 -->
+          <div class="option-card">
+            <input type="radio" id="composite" name="transform_name" value="composite">
+            <label for="composite" class="card-label">
+              <div class="card-icon">🎭</div>
+              <div class="card-title">이미지 합성</div>
+              <div class="card-desc">두 이미지를 50% 비율로 합성합니다. (2장 선택)</div>
+            </label>
+          </div>
+          <div class="option-card">
+            <input type="radio" id="append" name="transform_name" value="append">
+            <label for="append" class="card-label">
+              <div class="card-icon">↔️</div>
+              <div class="card-title">이미지 조합</div>
+              <div class="card-desc">1~4장 선택: 4장일 경우 그리드, 3장 이하는 세로로 이어붙입니다.</div>
+            </label>
+          </div>
+
+          <div class="option-card">
+            <input type="radio" id="custom_formula" name="transform_name" value="custom_formula">
+            <label for="custom_formula" class="card-label">
+              <div class="card-icon">⚡</div>
+              <div class="card-title">커스텀 수식</div>
+              <div class="card-desc">다른 메뉴로 하지 못하는 복잡한 편집이 필요할 때 사용해보세요.</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 옵션별 추가 입력 필드 -->
+        <div id="rotate-options-container" class="additional-options" style="display: none;">
+          <label for="rotate_angle"><b>회전 각도:</b></label>
+          <select id="rotate_angle" name="rotate_angle" class="form-control">
+            <option value="90">90도</option>
+            <option value="180">180도</option>
+            <option value="270">270도</option>
+          </select>
+        </div>
+
+        <div id="brightness-options-container" class="additional-options" style="display: none;">
+          <label for="brightness_factor"><b>밝기 강도 (0.1 ~ 3.0):</b></label>
+          <input type="number" id="brightness_factor" name="brightness_factor" class="form-control"
+                 value="1.5" step="0.1" min="0.1" max="3.0">
+        </div>
+
+        <div id="custom-formula-container" class="additional-options" style="display: none;">
+          <div class="form-group">
+            <label for="expression"><b>ImageMath 수식 입력:</b></label>
+            <input type="text" id="expression" name="expression" class="form-control"
+                   placeholder="예: convert(a, 'L')">
+            <small class="form-text text-muted">
+      Pillow의 ImageMath 수식을 사용하여 이미지를 편집합니다. 
+      선택한 이미지의 이름을 인자로 넣어 사용하시면 됩니다.
+      <br><br>
+      <b>예시:</b><br>
+      - <b>흑백 변환:</b> `convert(a, "L")`<br>
+      - <b>밝기 조절:</b> `a.point(lambda x: x * 1.5)`<br>
+      - <b>두 이미지 합성:</b> `a + b` 
+    </small>
+          </div>
+        </div>
+
+        <div class="process-actions">
+          <button type="submit" class="btn btn-primary btn-large">🚀 미리보기</button>
+          <a href="{{ url_for('board.post_detail',user_uuid=user.user_uuid, post_id=post.id) }}"
+             class="btn btn-outline">취소</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('imageProcessForm');
+  const customFormulaContainer = document.getElementById('custom-formula-container');
+  const customFormulaRadio = document.getElementById('custom_formula');
+  const brightnessContainer = document.getElementById('brightness-options-container');
+  const brightnessRadio = document.getElementById('brightness');
+  const rotateContainer = document.getElementById('rotate-options-container');
+  const rotateRadio = document.getElementById('rotate');
+
+  document.querySelectorAll('.image-preview').forEach(preview => {
+    const checkbox = preview.querySelector('.image-checkbox');
+
+    checkbox.addEventListener('change', function() {
+        updateImageSelection(preview, this.checked);
+    });
+
+    preview.addEventListener('click', function(e) {
+        if (e.target !== checkbox) {
+            e.preventDefault();
+            checkbox.checked = !checkbox.checked; 
+            checkbox.dispatchEvent(new Event('change')); 
+        }
+    });
+  });
+
+  function updateImageSelection(previewElement, isChecked) {
+      previewElement.classList.toggle('selected', isChecked);
+  }
+
+  document.querySelectorAll('input[name="transform_name"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+  
+      document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+      this.closest('.option-card').classList.add('selected');
+      
+      customFormulaContainer.style.display = customFormulaRadio.checked ? 'block' : 'none';
+      brightnessContainer.style.display = brightnessRadio.checked ? 'block' : 'none';
+      rotateContainer.style.display = rotateRadio.checked ? 'block' : 'none';
+    });
+  });
+  function setInitialState() {
+      const initialOperation = document.querySelector('input[name="transform_name"]:checked');
+      if (initialOperation) {
+        initialOperation.closest('.option-card').classList.add('selected');
+        customFormulaContainer.style.display = customFormulaRadio.checked ? 'block' : 'none';
+        brightnessContainer.style.display = brightnessRadio.checked ? 'block' : 'none';
+        rotateContainer.style.display = rotateRadio.checked ? 'block' : 'none';
+      }
+      document.querySelectorAll('.image-preview').forEach(preview => {
+          const checkbox = preview.querySelector('.image-checkbox');
+          updateImageSelection(preview, checkbox.checked);
+      });
+  }
+  
+  setInitialState();
+});
+</script>
+{% endblock %}

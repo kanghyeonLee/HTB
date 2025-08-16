@@ -1,0 +1,20 @@
+{
+  "name": "minitalk-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.10.5",
+    "@emotion/styled": "^11.10.5",
+    "@mui/material": "^5.11.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "^5.0.1",
+    "react-icons": "^4.3.1",
+    "react-router-dom": "^6.14.1",
+    "hls.js": "^1.4.0"
+  }
+}

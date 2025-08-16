@@ -1,0 +1,9 @@
+# 이 파일은 프로젝트 실행에 필요한 Python 라이브러리 목록입니다.
+# 각 라이브러리는 pip install <library_name> 명령어로 설치할 수 있습니다.
+
+gunicorn  # WSGI HTTP Server
+flask  # Web Framework
+dnspython  # DNS Toolkit
+cryptography  # Cryptographic recipes & primitives
+requests  # HTTP for Humans
+ipaddress # IP address manipulation library

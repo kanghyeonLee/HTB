@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}새 사진 업로드 - {{ current_user.username }}의 게시판{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="detail-nav">
+    <a href="{{ url_for('board.user_board', user_uuid=current_user.user_uuid) }}" class="btn btn-outline">
+      <span class="btn-icon">←</span> 내 게시판으로
+    </a>
+    <div class="nav-actions">
+      <span class="post-count">🖼️ 새 사진 업로드</span>
+    </div>
+  </div>
+
+  <div class="create-form">
+    <h2 class="form-title">🖤 흑백 변환할 사진 업로드</h2>
+    <form method="post" enctype="multipart/form-data" id="uploadForm">
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.title.label(class="form-label") }}
+        {{ form.title(class="form-control", placeholder="사진 제목을 입력하세요") }}
+      </div>
+
+      <div class="form-group">
+        {{ form.content.label(class="form-label") }}
+        {{ form.content(class="form-control", rows="8", placeholder="사진에 대한 설명이나 메모를 남겨보세요!") }}
+      </div>
+
+      <div class="form-group">
+        {{ form.images.label(class="form-label") }}
+        <div class="file-upload-wrapper">
+          {{ form.images(class="file-upload-input", accept=".jpg,.jpeg,.png,.gif,.prob", id="fileInput", multiple=True) }}
+          <div class="file-upload-area">
+            <span class="file-upload-text" id="fileText">🖼️ 변환할 사진을 선택하세요</span>
+            <button type="button" class="file-upload-btn">📁 이미지 업로드</button>
+          </div>
+          <div class="file-upload-hint">
+            JPG, JPEG, PNG, GIF, WebP 파일만 업로드 가능 (최대 10MB, 여러 장 가능)<br>
+            📷 여러 장을 선택하면 모두 미리보기로 보여집니다! 드래그 앤 드롭도 지원해요!
+          </div>
+        </div>
+        <div id="previewArea" style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="form-group form-actions">
+        {{ form.submit(class="btn btn-primary", value="🖤 사진 업로드") }}
+        <a href="{{ url_for('board.user_board', user_uuid=current_user.user_uuid) }}" class="btn btn-outline">취소</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/image_upload.js') }}"></script>
+{% endblock %}

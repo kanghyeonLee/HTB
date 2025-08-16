@@ -1,0 +1,123 @@
+.modal-container {
+  display: flex;
+  height: 80vh;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+
+.main {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.main video {
+  max-width: 80%;
+  max-height: 80%;
+  border-radius: 0.5rem;
+}
+
+.overlay-top {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 1.25rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.text-overlay {
+  position: absolute;
+  bottom: 80px;
+  left: 16px;
+  color: #fff;
+}
+
+.text-overlay .user-info {
+  display: flex;
+  align-items: center;
+}
+
+.text-overlay .user-info img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.text-overlay .desc {
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.actions {
+  width: 60px;
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.actions button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.actions .action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  color: #fff;
+}
+
+.actions .action-btn span {
+  margin-top: 4px;
+  font-size: 0.75rem;
+}
+
+.card-meta {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+}
+.thumb-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.thumb-username {
+  color: #fff;
+  font-size: 0.75rem;
+}
+.privacy-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  border-radius: 4px;
+  color: #fff;
+  z-index: 1;
+}
+
+.privacy-badge.public {
+  background-color: rgba(0, 128, 0, 0.8);
+}
+
+.privacy-badge.private {
+  background-color: rgba(128, 0, 0, 0.8);
+}

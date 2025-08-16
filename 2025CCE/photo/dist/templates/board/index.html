@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}의 사진 갤러리{% endblock %}
+{% block content %}
+<div class="container">
+  <!-- 헤더 섹션 -->
+  <header class="board-header">
+    <div class="header-left">
+      <h1>🖼️ {{ user.username }}의 사진 갤러리</h1>
+      <p class="subtitle">흑백 변환과 이미지 편집을 위한 개인 공간 📸</p>
+      <div class="fun-badges">
+        <span class="badge">🖤 흑백변환</span>
+        <span class="badge">📸 사진편집</span>
+        <span class="badge">🎨 이미지처리</span>
+      </div>
+    </div>
+    <div class="header-right">
+      {% if current_user.is_authenticated %}
+        <div class="user-info">
+          <span class="username">📸 {{ current_user.username }}</span>님의 갤러리
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">로그아웃</a>
+        </div>
+      {% else %}
+        <div class="user-info">
+          <span class="guest-text">{{ user.username }}님의 갤러리를 구경중입니다 👀</span>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline">로그인</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- 액션 버튼 -->
+  <div class="action-bar">
+    {% if current_user.is_authenticated and current_user.id == user.id %}
+      <a href="{{ url_for('board.create_post', user_uuid=user.user_uuid) }}" class="btn btn-primary">
+        <span class="btn-icon">📸</span>
+        새 사진 업로드
+      </a>
+    {% endif %}
+    <div class="post-count">
+      총 {{ posts|length }}개의 게시글
+    </div>
+  </div>
+
+  <!-- 사진 갤러리 -->
+  {% if posts %}
+    <div class="post-grid">
+      {% for post in posts %}
+        <article class="post-card">
+          <div class="post-header">
+            <h3 class="post-title">
+              <a href="{{ url_for('board.post_detail', user_uuid=user.user_uuid, post_id=post.id) }}">📸 {{ post.title }}</a>
+            </h3>
+            <div class="post-meta">
+              <span class="date">📅 {{ post.created_at.strftime('%m/%d %H:%M') }}</span>
+              <span class="image-count">🖼️ {{ post.images|length }}장</span>
+            </div>
+          </div>
+          
+          {% if post.images %}
+            <div class="post-image">
+              <img src="{{ url_for('board.user_uploads', user_uuid=user.user_uuid, filename=post.images[0].filename) }}" 
+                   alt="{{ post.title }}">
+              {% if post.images|length > 1 %}
+                <div class="image-count-badge">+{{ post.images|length - 1 }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+          
+          <div class="post-content">
+            <p class="post-preview">{{ post.content[:100] }}{% if post.content|length > 100 %}...{% endif %}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📸</div>
+      <h3>아직 사진이 없습니다</h3>
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+        <p>첫 번째 사진을 업로드해보세요!</p>
+        <a href="{{ url_for('board.create_post', user_uuid=user.user_uuid) }}" class="btn btn-primary">사진 업로드하기</a>
+      {% else %}
+        <p>{{ user.username }}님이 아직 사진을 업로드하지 않았습니다.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

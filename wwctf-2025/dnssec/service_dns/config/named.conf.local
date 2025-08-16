@@ -1,0 +1,5 @@
+
+zone "graa.nl" {
+    type master;
+    file "/etc/bind/zones/db.graa.nl";
+};
